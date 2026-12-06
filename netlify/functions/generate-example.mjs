@@ -34,19 +34,25 @@ function parseGeneratedJson(text) {
 }
 
 export default async (request) => {
+  if (request.method === 'GET') {
+    return new Response('FUNCTION OK', {
+      status: 200,
+      headers: { 'content-type': 'text/plain; charset=utf-8' }
+    });
+  }
+
   if (request.method !== 'POST') {
     return json({ error: 'POSTリクエストのみ対応しているよ。' }, 405);
   }
 
   const expectedCode = String(process.env.APP_ACCESS_CODE || '').trim();
-  const suppliedCode = String(request.headers.get('x-app-access-code') || '').trim();
 
- if (request.method === 'GET') {
-  return new Response('FUNCTION OK', {
-    status: 200,
-    headers: { 'content-type': 'text/plain; charset=utf-8' }
-  });
-}
+  if (!expectedCode) {
+    return json({ error: 'NetlifyのAPP_ACCESS_CODEが未設定だよ。' }, 503);
+  }
+
+  const suppliedCode = String(request.headers.get('x-app-access-code') || '').trim();
+ 
 
 if (request.method !== 'POST') {
   return json({ error: 'POSTリクエストのみ対応しているよ。' }, 405);
