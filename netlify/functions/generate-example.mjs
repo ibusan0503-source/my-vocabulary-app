@@ -68,6 +68,7 @@ export default async (request) => {
     const upstream = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-goog-api-key': apiKey },
+      signal: AbortSignal.timeout(20000),
       body: JSON.stringify({
         contents: [{ role: 'user', parts: [{ text: prompt }] }],
         generationConfig: {
@@ -90,6 +91,7 @@ export default async (request) => {
     const payload = await upstream.json().catch(() => ({}));
     if (!upstream.ok) {
       const message = payload?.error?.message || '';
+      console.error('Gemini API error:', upstream.status, message);
       if (upstream.status === 400 || upstream.status === 404) return json({ error: `Geminiのモデル設定を確認してね（${upstream.status}）。${message.slice(0, 180)}` }, 502);
       if (upstream.status === 401 || upstream.status === 403) return json({ error: 'Gemini APIキーまたは無料枠の利用資格を確認してね。' }, 502);
       if (upstream.status === 429) return json({ error: 'Gemini APIの無料枠の回数・速度制限に達したみたい。時間をおいて試してね。' }, 502);
