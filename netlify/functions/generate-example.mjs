@@ -41,9 +41,7 @@ export default async (request) => {
     });
   }
 
-  if (request.method !== 'POST') {
-    return json({ error: 'POSTリクエストのみ対応しているよ。' }, 405);
-  }
+
 
   const expectedCode = String(process.env.APP_ACCESS_CODE || '').trim();
 
