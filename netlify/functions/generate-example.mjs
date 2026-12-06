@@ -41,9 +41,16 @@ export default async (request) => {
   const expectedCode = String(process.env.APP_ACCESS_CODE || '').trim();
   const suppliedCode = String(request.headers.get('x-app-access-code') || '').trim();
 
-  if (!expectedCode) {
-    return json({ error: 'Netlify側にAPP_ACCESS_CODEが設定されていないよ。' }, 503);
-  }
+ if (request.method === 'GET') {
+  return new Response('FUNCTION OK', {
+    status: 200,
+    headers: { 'content-type': 'text/plain; charset=utf-8' }
+  });
+}
+
+if (request.method !== 'POST') {
+  return json({ error: 'POSTリクエストのみ対応しているよ。' }, 405);
+}
 
   if (!suppliedCode) {
     return json({ error: 'アプリから接続コードが届いていないよ。設定画面を確認してね。' }, 401);
