@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f6f5f0">
+  <meta name="description" content="自分専用のAI英単語学習アプリ。FSRS-7で復習間隔を最適化します。">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <title>My Vocabulary</title>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#home" aria-label="My Vocabulary ホーム">
+        <span class="brand-mark">m<span>.</span></span>
+        <span class="brand-name">my vocabulary</span>
+      </a>
+      <div class="top-actions">
+        <button class="icon-button" id="installHelpBtn" aria-label="ホーム画面への追加方法" title="ホーム画面に追加">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v3h14v-3"/></svg>
+        </button>
+        <button class="avatar" id="settingsBtn" aria-label="設定">S</button>
+      </div>
+    </header>
+
+    <main id="mainContent">
+      <section class="view active" id="view-home" aria-labelledby="homeTitle">
+        <div class="eyebrow" id="todayLabel">YOUR DAILY PRACTICE</div>
+        <div class="home-heading-row">
+          <div>
+            <h1 id="homeTitle">今日も少しずつ。</h1>
+            <p class="muted">覚えるタイミングは、アプリに任せよう。</p>
+          </div>
+          <div class="date-pill" id="datePill"></div>
+        </div>
+
+        <section class="hero-card">
+          <div class="hero-orb orb-one"></div><div class="hero-orb orb-two"></div>
+          <div class="hero-content">
+            <div class="hero-topline"><span class="hero-kicker">TODAY'S REVIEW</span><span class="live-dot"></span></div>
+            <div class="hero-number" id="dueCount">0</div>
+            <div class="hero-subtitle">復習する単語カード</div>
+            <div class="hero-footer">
+              <span id="dueBreakdown">英→日 0 · 日→英 0 · 穴埋め 0</span>
+              <button class="button button-light" id="startReviewBtn">復習を始める <span aria-hidden="true">↗</span></button>
+            </div>
+          </div>
+        </section>
+
+        <div class="section-heading"><h2>YOUR OVERVIEW</h2><span class="section-note">学習の記録</span></div>
+        <div class="stats-grid">
+          <article class="stat-card"><div class="stat-icon sage">▤</div><div class="stat-value" id="totalWords">0</div><div class="stat-label">登録単語</div></article>
+          <article class="stat-card"><div class="stat-icon peach">✓</div><div class="stat-value" id="todayReviews">0</div><div class="stat-label">今日の回答</div></article>
+          <article class="stat-card"><div class="stat-icon blue">◎</div><div class="stat-value" id="accuracy">—</div><div class="stat-label">正答率（累計）</div></article>
+        </div>
+
+        <div class="section-heading recent-heading"><h2>RECENT WORDS</h2><button class="text-button" data-nav="words">すべて見る <span>→</span></button></div>
+        <div id="recentWords" class="recent-list"></div>
+        <div class="bottom-spacer"></div>
+      </section>
+
+      <section class="view" id="view-add" aria-labelledby="addTitle">
+        <div class="eyebrow">BUILD YOUR VOCABULARY</div>
+        <h1 id="addTitle">新しい単語を追加</h1>
+        <p class="muted intro-copy">意味は自分で記録。例文とニュアンスはAIに手伝ってもらおう。</p>
+        <form id="addWordForm" class="form-card">
+          <label for="wordInput">英単語 <span class="required-mark">*</span></label>
+          <input id="wordInput" class="text-input word-input" type="text" placeholder="e.g. plausible" autocomplete="off" required maxlength="80">
+          <label for="meaningInput">日本語の意味 <span class="required-mark">*</span></label>
+          <input id="meaningInput" class="text-input" type="text" placeholder="例：もっともらしい、妥当な" required maxlength="180">
+          <label for="noteInput">自分用メモ <span class="optional">任意</span></label>
+          <textarea id="noteInput" class="text-input textarea" rows="2" placeholder="語感・使い方・覚え方など" maxlength="500"></textarea>
+          <div class="form-divider"></div>
+          <div class="ai-panel">
+            <div class="ai-panel-heading"><span class="sparkle">✳</span><div><strong>AI例文を自動生成</strong><small>TOEFL 90〜100点レベル・短めの英文・日本語訳・ニュアンス</small></div></div>
+            <p class="ai-helper-copy">「登録する」を押すと、AIが例文を作って単語と一緒に保存するよ。</p>
+          </div>
+          <button type="submit" class="button button-primary full-button" id="saveWordBtn">AI例文を生成して登録 <span>✳</span></button>
+        </form>
+        <p class="privacy-note"><span>▣</span> 単語データはこのブラウザ内に保存されるよ。</p>
+        <div class="bottom-spacer"></div>
+      </section>
+
+      <section class="view" id="view-review" aria-labelledby="reviewTitle">
+        <div class="eyebrow">RETRIEVAL PRACTICE</div>
+        <div class="review-title-row"><div><h1 id="reviewTitle">復習セッション</h1><p class="muted">思い出してから、答えを確認しよう。</p></div><div class="session-count" id="sessionCount">0 / 0</div></div>
+        <div class="mode-switch" role="group" aria-label="復習形式">
+          <button class="mode-chip active" data-mode="all">MIX</button>
+          <button class="mode-chip" data-mode="en-ja">英 → 日</button>
+          <button class="mode-chip" data-mode="ja-en">日 → 英</button>
+          <button class="mode-chip" data-mode="cloze">穴埋め</button>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="reviewProgress"></div></div>
+        <div id="reviewStage" class="review-stage">
+          <div class="empty-review"><div class="empty-illustration">✳</div><h2>復習の準備ができているよ</h2><p>今日の復習カードを読み込んで始めよう。</p><button class="button button-primary" id="loadReviewBtn">復習カードを読み込む</button></div>
+        </div>
+        <div class="bottom-spacer"></div>
+      </section>
+
+      <section class="view" id="view-words" aria-labelledby="wordsTitle">
+        <div class="eyebrow">YOUR COLLECTION</div>
+        <div class="words-title-row"><div><h1 id="wordsTitle">単語帳</h1><p class="muted">登録した単語を管理しよう。</p></div><button class="button button-primary compact" data-nav="add">＋ 追加</button></div>
+        <div class="search-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4 4"/></svg><input id="searchInput" type="search" placeholder="単語・意味から検索" autocomplete="off"></div>
+        <div class="filter-row"><button class="filter-chip active" data-filter="all">すべて <span id="allWordCount">0</span></button><button class="filter-chip" data-filter="due">復習待ち <span id="dueWordCount">0</span></button><button class="filter-chip" data-filter="new">新着</button></div>
+        <div id="wordList" class="word-list"></div>
+        <div class="bottom-spacer"></div>
+      </section>
+
+      <section class="view" id="view-settings" aria-labelledby="settingsTitle">
+        <div class="eyebrow">PREFERENCES</div><h1 id="settingsTitle">設定</h1><p class="muted intro-copy">学習方法とデータを管理。</p>
+        <div class="settings-card">
+          <div class="settings-row"><div><strong>復習アルゴリズム</strong><small>FSRS-7 · ts-fsrs</small></div><span class="settings-value">有効</span></div>
+          <div class="settings-row"><div><strong>目標想起率</strong><small>次の復習時期を決める基準</small></div><span class="settings-value">90%</span></div>
+          <div class="settings-row"><div><strong>短期学習ステップ</strong><small>新しいカード・再学習</small></div><span class="settings-value">1分 / 10分</span></div>
+        </div>
+        <div class="section-heading settings-section-heading"><h2>AI EXAMPLE GENERATION</h2></div>
+        <div class="settings-card ai-connection-card">
+          <p class="muted">Netlifyに設定したアプリ接続コードを入力して保存してね。OpenAI APIキーそのものはここには入力しないでね。</p>
+          <label for="appAccessCodeInput">アプリ接続コード</label>
+          <input id="appAccessCodeInput" class="text-input" type="password" autocomplete="off" placeholder="NetlifyのAPP_ACCESS_CODE">
+          <button class="button button-primary full-button" id="saveApiSettingsBtn" type="button">接続コードを保存</button>
+          <p class="fine-print">APIキーはNetlifyのサーバー環境変数に保管するため、iPhoneのブラウザには公開されないよ。</p>
+        </div>
+        <div class="section-heading settings-section-heading"><h2>DATA & BACKUP</h2></div>
+        <div class="settings-card action-card">
+          <button class="settings-action" id="exportBtn"><span class="action-icon">↓</span><span><strong>データを書き出す</strong><small>単語・復習履歴をJSONで保存</small></span><b>→</b></button>
+          <button class="settings-action" id="importBtn"><span class="action-icon">↑</span><span><strong>バックアップを読み込む</strong><small>この端末にデータを復元</small></span><b>→</b></button>
+          <input id="importFile" type="file" accept="application/json,.json" hidden>
+        </div>
+        <div class="section-heading settings-section-heading"><h2>ABOUT</h2></div>
+        <div class="about-card"><div class="about-mark">m<span>.</span></div><div><strong>My Vocabulary</strong><p>Personal English vocabulary trainer</p><small>FSRS-7 scheduler · Local-first storage</small></div></div>
+        <p class="fine-print">このアプリのデータは端末のブラウザ内に保存される。SafariのWebサイトデータを消去すると、データが失われることがあるため、定期的にバックアップしてね。AI例文生成では、入力した単語・意味・メモがOpenAI APIに送信されるよ。</p>
+        <button class="danger-link" id="clearDataBtn">すべての単語と学習履歴を削除</button>
+        <div class="bottom-spacer"></div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="メインナビゲーション">
+      <button class="nav-item active" data-nav="home"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg></span><span>ホーム</span></button>
+      <button class="nav-item" data-nav="review"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5zM4 16h16M8 7h8m-8 4h6"/></svg></span><span>復習</span><i class="nav-dot" id="navDueDot"></i></button>
+      <button class="nav-item nav-add" data-nav="add" aria-label="単語を追加"><span class="plus-circle">＋</span></button>
+      <button class="nav-item" data-nav="words"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H20v17H5.5A1.5 1.5 0 0 1 4 18.5zM4 7h16M8 11h8m-8 3h6"/></svg></span><span>単語帳</span></button>
+      <button class="nav-item" data-nav="settings"><span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.1 1.9-1.6 2.8-2.2-.5a7.5 7.5 0 0 1-1.6.9l-.8 2.1h-3.2l-.8-2.1a7.5 7.5 0 0 1-1.6-.9l-2.2.5L5 17l1.1-1.9a7.4 7.4 0 0 1 0-1.8L5 11.4l1.6-2.8 2.2.5a7.5 7.5 0 0 1 1.6-.9l.8-2.1h3.2l.8 2.1a7.5 7.5 0 0 1 1.6.9l2.2-.5 1.6 2.8-1.1 1.9a7.4 7.4 0 0 1-.1 1.7z"/></svg></span><span>設定</span></button>
+    </nav>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="modal-backdrop" id="modalBackdrop" hidden>
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-head"><h2 id="modalTitle">単語の詳細</h2><button class="icon-button close-modal" id="closeModalBtn" aria-label="閉じる">×</button></div>
+      <div id="modalBody"></div>
+    </section>
+  </div>
+
+  <script type="module" src="app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js').catch(() => {}));
+    }
+  </script>
+</body>
+</html>
