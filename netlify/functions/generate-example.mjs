@@ -54,9 +54,6 @@ export default async (request) => {
   const suppliedCode = String(request.headers.get('x-app-access-code') || '').trim();
  
 
-if (request.method !== 'POST') {
-  return json({ error: 'POSTリクエストのみ対応しているよ。' }, 405);
-}
 
   if (!suppliedCode) {
     return json({ error: 'アプリから接続コードが届いていないよ。設定画面を確認してね。' }, 401);
