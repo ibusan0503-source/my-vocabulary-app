@@ -35,6 +35,13 @@ export default async (request) => {
   const expectedCode = process.env.APP_ACCESS_CODE;
   if (!expectedCode) return json({ error: 'NetlifyのAPP_ACCESS_CODEがまだ設定されていないよ。' }, 503);
   const suppliedCode = request.headers.get('x-app-access-code') || '';
+  console.log('Auth diagnostic:', {
+  expectedSet: Boolean(expectedCode),
+  suppliedSet: Boolean(suppliedCode),
+  expectedLength: expectedCode?.length ?? 0,
+  suppliedLength: suppliedCode.length,
+  matches: safeEqual(suppliedCode, expectedCode)
+});
   if (!safeEqual(suppliedCode, expectedCode)) return json({ error: 'アプリ接続コードが違うよ。設定画面のコードを確認してね。' }, 401);
 
   const apiKey = process.env.GEMINI_API_KEY;
